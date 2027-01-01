@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027年度 3大学特化 受験料計算シミュレーター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    .tab-active-ku { border-bottom: 3px solid #0284c7; color: #0284c7; font-weight: 700; background-color: #f0f9ff; }
+    .tab-active-toyaku { border-bottom: 3px solid #7e22ce; color: #7e22ce; font-weight: 700; background-color: #faf5ff; }
+    .tab-active-hamayaku { border-bottom: 3px solid #0d9488; color: #0d9488; font-weight: 700; background-color: #f0fdfa; }
+    .checkbox-card:has(input:checked) {
+      border-color: currentColor;
+      background-color: rgba(241, 245, 249, 0.7);
+    }
+  </style>
+</head>
+<body class="pb-36 md:pb-12">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="bg-amber-400 text-slate-900 text-xs font-extrabold px-2 py-0.5 rounded">2027年度入試対応</span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">3大学特化 受験料・併願割引シミュレーター</h1>
+        </div>
+        <p class="text-xs text-slate-300 mt-0.5">神奈川大学・東京薬科大学・横浜薬科大学（学生募集要項準拠）</p>
+      </div>
+      <button onclick="resetAll()" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded transition flex items-center gap-1">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        全リセット
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- Left Column: University Selectors -->
+    <div class="lg:col-span-7 space-y-4">
+      
+      <!-- University Tabs -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="grid grid-cols-3 border-b border-slate-200 text-center text-xs sm:text-sm">
+          <button id="tab-ku" onclick="switchTab('ku')" class="py-3.5 px-2 transition tab-active-ku">
+            <span class="block font-bold">神奈川大学</span>
+            <span id="badge-ku" class="inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-medium">0出願 / 0円</span>
+          </button>
+          <button id="tab-toyaku" onclick="switchTab('toyaku')" class="py-3.5 px-2 transition text-slate-600 hover:bg-slate-50">
+            <span class="block font-bold">東京薬科大学</span>
+            <span id="badge-toyaku" class="inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">0出願 / 0円</span>
+          </button>
+          <button id="tab-hamayaku" onclick="switchTab('hamayaku')" class="py-3.5 px-2 transition text-slate-600 hover:bg-slate-50">
+            <span class="block font-bold">横浜薬科大学</span>
+            <span id="badge-hamayaku" class="inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">0出願 / 0円</span>
+          </button>
+        </div>
+
+        <!-- Panel 1: 神奈川大学 -->
+        <div id="panel-ku" class="p-4 sm:p-6 space-y-6">
+          <div class="bg-sky-50 border-l-4 border-sky-500 p-3 rounded-r text-xs text-sky-950 space-y-1">
+            <p class="font-bold">【神奈川大学 併願チャレンジ割＆手数料ルール】</p>
+            <ul class="list-disc list-inside space-y-0.5 text-sky-900">
+              <li><strong>同一日程併願（2併願目無料）</strong>：『2/4全学統一型』および『共テ利用(前期/後期)』は2出願目<strong>0円</strong>、3出願目以降＋20,000円（共テ利用は＋10,000円）。</li>
+              <li><strong>複数日程併願割</strong>：一般入試(前期)『2/4・2/6・2/7・2/8』を複数日出願すると、2日程目以降は<strong>20,000円</strong>（15,000円引）。※2/4の2併願目無料と併用可！</li>
+              <li>1回の出願登録につき<strong>サービス利用料 1,100円</strong>が別途必要（同時出願なら1回分でOK）。</li>
+            </ul>
+          </div>
+
+          <!-- 出願登録回数設定 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+            <div>
+              <span class="text-xs font-bold text-slate-700">同時出願設定（サービス利用料 1,100円/回）</span>
+              <p class="text-[11px] text-slate-500">※原則「1回にまとめて同時出願」で割引適用＋手数料1回分</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="ku-batch" value="single" checked onchange="calculate()" class="text-sky-600">
+                <span>まとめて同時出願（割引最大）</span>
+              </label>
+              <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="ku-batch" value="separate" onchange="calculate()" class="text-sky-600">
+                <span>前期と後期を別登録</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 一般入試(前期) -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 border-b pb-1.5 flex items-center justify-between">
+              <span>① 一般入試（前期）〈2/4・6・7・8〉</span>
+              <span class="text-xs font-normal text-slate-500">基準額 35,000円</span>
+            </h3>
+
+            <!-- 2/4 全学統一型 -->
+            <div class="p-3.5 rounded-lg border border-slate-200 bg-white space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-sm font-bold text-sky-800">2/4(木) 全学統一型</span>
+                  <span class="ml-1.5 text-[11px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">2学科目0円・3学科目以降2万円</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="adjustCounter('ku-feb4', -1)" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                  <span id="ku-feb4-count" class="w-6 text-center font-bold text-sm">0</span>
+                  <button type="button" onclick="adjustCounter('ku-feb4', 1)" class="w-7 h-7 rounded-full bg-sky-100 hover:bg-sky-200 font-bold text-sky-700">+</button>
+                  <span class="text-xs text-slate-500">学科</span>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500">文系型・理系型それぞれの対象学科内で複数併願可能。</p>
+            </div>
+
+            <!-- 2/6, 2/7, 2/8 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label class="checkbox-card border border-slate-200 rounded-lg p-3 cursor-pointer text-sky-700 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">2/6(土) 3科目型</span>
+                  <input type="checkbox" id="ku-feb6" onchange="calculate()" class="w-4 h-4 rounded text-sky-600">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">1日程1学科（他日と併願で2万円）</p>
+              </label>
+
+              <label class="checkbox-card border border-slate-200 rounded-lg p-3 cursor-pointer text-sky-700 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">2/7(日) 3科目/得意</span>
+                  <input type="checkbox" id="ku-feb7" onchange="calculate()" class="w-4 h-4 rounded text-sky-600">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">どちらか1方式（他日と併願で2万円）</p>
+              </label>
+
+              <label class="checkbox-card border border-slate-200 rounded-lg p-3 cursor-pointer text-sky-700 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">2/8(月) 3科目型</span>
+                  <input type="checkbox" id="ku-feb8" onchange="calculate()" class="w-4 h-4 rounded text-sky-600">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">1日程1学科（他日と併願で2万円）</p>
+              </label>
+            </div>
+          </div>
+
+          <!-- 共通テスト利用入試 -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 border-b pb-1.5 flex items-center justify-between">
+              <span>② 大学入学共通テスト利用入試（前期・後期）</span>
+              <span class="text-xs font-normal text-slate-500">基準額 15,000円</span>
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-lg border border-slate-200 bg-white space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-sky-800">共テ利用【前期】</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="adjustCounter('ku-kyote-zenki', -1)" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                    <span id="ku-kyote-zenki-count" class="w-6 text-center font-bold text-sm">0</span>
+                    <button type="button" onclick="adjustCounter('ku-kyote-zenki', 1)" class="w-7 h-7 rounded-full bg-sky-100 hover:bg-sky-200 font-bold text-sky-700">+</button>
+                    <span class="text-xs text-slate-500">出願</span>
+                  </div>
+                </div>
+                <p class="text-[11px] text-amber-700 font-medium">2出願目0円・3出願目以降＋10,000円</p>
+              </div>
+
+              <div class="p-3.5 rounded-lg border border-slate-200 bg-white space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-sky-800">共テ利用【後期】</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="adjustCounter('ku-kyote-koki', -1)" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                    <span id="ku-kyote-koki-count" class="w-6 text-center font-bold text-sm">0</span>
+                    <button type="button" onclick="adjustCounter('ku-kyote-koki', 1)" class="w-7 h-7 rounded-full bg-sky-100 hover:bg-sky-200 font-bold text-sky-700">+</button>
+                    <span class="text-xs text-slate-500">出願</span>
+                  </div>
+                </div>
+                <p class="text-[11px] text-amber-700 font-medium">2出願目0円・3出願目以降＋10,000円</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- その他入試 -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 border-b pb-1.5">③ 一般入試（後期）・その他選抜</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="checkbox-card border border-slate-200 rounded-lg p-3 cursor-pointer text-sky-700 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">一般入試（後期）3/4 [2科目型]</span>
+                  <input type="checkbox" id="ku-kouki" onchange="calculate()" class="w-4 h-4 rounded text-sky-600">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">35,000円（併願割引対象外）</p>
+              </label>
+
+              <label class="checkbox-card border border-slate-200 rounded-lg p-3 cursor-pointer text-sky-700 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">給費生試験（12/20）</span>
+                  <input type="checkbox" id="ku-kyuhi" onchange="calculate()" class="w-4 h-4 rounded text-sky-600">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">35,000円（併願割引対象外）</p>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: 東京薬科大学 -->
+        <div id="panel-toyaku" class="p-4 sm:p-6 space-y-6 hidden">
+          <div class="bg-purple-50 border-l-4 border-purple-600 p-3 rounded-r text-xs text-purple-950 space-y-1">
+            <p class="font-bold">【東京薬科大学 割引パターン＆手数料ルール】</p>
+            <ul class="list-disc list-inside space-y-0.5 text-purple-900">
+              <li><strong>同時出願セット割引</strong>：『A方式Ⅰ期(15,000円)』と『B方式(35,000円)』または『T方式(35,000円)』を同時出願すると合計50,000円 → <strong>42,000円</strong>（8,000円引）。</li>
+              <li><strong>B方式＋T方式 同時出願</strong>：合計70,000円 → <strong>45,000円</strong>（25,000円引）。3方式すべて同時出願なら85,000円 → <strong>52,000円</strong>（33,000円引）！</li>
+              <li><strong>学科併願（B方式・T方式）</strong>：2学科目以降は<strong>1学科につき＋10,000円</strong>（T方式は薬・生命の最大4学科まで併願可）。</li>
+              <li>1回の出願登録ごとに<strong>手数料 1,200円</strong>が別途必要です。</li>
+            </ul>
+          </div>
+
+          <!-- 学部選択 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+            <span class="text-xs font-bold text-slate-700">メイン志望学部：</span>
+            <div class="flex gap-3 text-xs">
+              <label class="flex items-center gap-1.5 cursor-pointer font-medium">
+                <input type="radio" name="toyaku-dept" value="yakugaku" checked onchange="toggleToyakuDept()" class="text-purple-600">
+                <span>薬学部（薬学科）</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer font-medium">
+                <input type="radio" name="toyaku-dept" value="seimei" onchange="toggleToyakuDept()" class="text-purple-600">
+                <span>生命科学部（分子・応用・生命医科）</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 前期日程グループ（同時出願可能） -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 border-b pb-1.5 flex items-center justify-between">
+              <span>① 一般選抜（1月〜2月期：同時出願割引対象）</span>
+              <span class="text-xs text-purple-700 font-bold">同時出願で大幅割引</span>
+            </h3>
+
+            <div class="space-y-2.5">
+              <!-- A方式I期 -->
+              <label class="checkbox-card border border-slate-200 rounded-lg p-3.5 block cursor-pointer text-purple-700 transition">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-sm font-bold text-slate-800">A方式Ⅰ期（共通テスト利用）</span>
+                    <span class="ml-2 text-xs text-slate-500">単願 15,000円</span>
+                  </div>
+                  <input type="checkbox" id="toyaku-a1" onchange="calculate()" class="w-4 h-4 rounded text-purple-600">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">※住民税非課税世帯対象の「TOUYAKU修学支援特別選抜(15,000円)」出願時はA方式Ⅰ期も自動併願扱い</p>
+              </label>
+
+              <!-- B方式 -->
+              <div class="border border-slate-200 rounded-lg p-3.5 bg-white space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="toyaku-b" onchange="calculate()" class="w-4 h-4 rounded text-purple-600">
+                    <span class="text-sm font-bold text-slate-800" id="toyaku-b-label">B方式（1/30 薬学部個別試験）</span>
+                  </label>
+                  <span class="text-xs text-slate-500">単願 35,000円</span>
+                </div>
+                <div id="toyaku-b-seimei-extra" class="hidden pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span class="text-slate-600">生命科学部 B方式の志望学科数（最大3学科）：</span>
+                  <select id="toyaku-b-count" onchange="calculate()" class="border rounded px-2 py-1 bg-slate-50 font-bold">
+                    <option value="1">1学科（追加0円）</option>
+                    <option value="2">2学科（+10,000円）</option>
+                    <option value="3">3学科（+20,000円）</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- T方式 -->
+              <div class="border border-slate-200 rounded-lg p-3.5 bg-white space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="toyaku-t" onchange="calculate()" class="w-4 h-4 rounded text-purple-600">
+                    <span class="text-sm font-bold text-slate-800">T方式（2/6 薬・生命統一選抜）</span>
+                  </label>
+                  <span class="text-xs text-slate-500">1学科目 35,000円</span>
+                </div>
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span class="text-slate-600">T方式の併願学科数（薬学＋生命最大4学科）：</span>
+                  <select id="toyaku-t-count" onchange="calculate()" class="border rounded px-2 py-1 bg-slate-50 font-bold">
+                    <option value="1">1学科のみ</option>
+                    <option value="2">2学科併願（+10,000円）</option>
+                    <option value="3">3学科併願（+20,000円）</option>
+                    <option value="4">4学科すべて併願（+30,000円）</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 後期日程グループ（A方式II期・C方式） -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 border-b pb-1.5 flex items-center justify-between">
+              <span>② 一般選抜（後期・3月期）</span>
+              <span class="text-xs font-normal text-slate-500">別出願（手数料別途1,200円）</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="checkbox-card border border-slate-200 rounded-lg p-3 cursor-pointer text-purple-700 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">A方式Ⅱ期（共テ利用）</span>
+                  <input type="checkbox" id="toyaku-a2" onchange="calculate()" class="w-4 h-4 rounded text-purple-600">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">単願 15,000円（生命C方式と同時で割引）</p>
+              </label>
+
+              <label id="toyaku-c-wrapper" class="checkbox-card border border-slate-200 rounded-lg p-3 cursor-pointer text-purple-700 transition opacity-50">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">C方式（3/9 生命科学部のみ）</span>
+                  <input type="checkbox" id="toyaku-c" disabled onchange="calculate()" class="w-4 h-4 rounded text-purple-600">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">35,000円（第3志望まで追加料金なし／AⅡ期と同時で計42,000円）</p>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: 横浜薬科大学 -->
+        <div id="panel-hamayaku" class="p-4 sm:p-6 space-y-6 hidden">
+          <div class="bg-teal-50 border-l-4 border-teal-600 p-3 rounded-r text-xs text-teal-950 space-y-1">
+            <p class="font-bold">【横浜薬科大学 複数回受験割引＆併願特典ルール】</p>
+            <ul class="list-disc list-inside space-y-0.5 text-teal-900">
+              <li><strong>複数回受験割引</strong>：初回検定料は<strong>30,000円</strong>（共テ利用のみは15,000円）。本学の入試を2回目以降受験する場合、どの入試区分でも<strong>15,000円</strong>になります！</li>
+              <li><strong>共通テスト利用の検定料免除特典</strong>：『一般選抜Ⅰ期（第1〜3回）』と『共テ利用 前期』を併願、または『一般選抜Ⅱ期・Ⅲ期（第1〜2回）』と『共テ利用 後期』を併願すると、<strong>共通テスト利用選抜の検定料（15,000円）が無料</strong>になります。</li>
+              <li>6年制（健康・漢方・臨床薬学科）と4年制（薬科学科）の併願は、受験1回につき1件分の検定料で出願可能です。</li>
+            </ul>
+          </div>
+
+          <!-- 大学入学共通テスト利用選抜 -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 border-b pb-1.5 flex items-center justify-between">
+              <span>① 大学入学共通テスト利用選抜（前期・後期）</span>
+              <span class="text-xs font-normal text-slate-500">単願 15,000円（一般と併願で無料！）</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="checkbox-card border border-slate-200 rounded-lg p-3 cursor-pointer text-teal-700 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">共テ利用【前期】</span>
+                  <input type="checkbox" id="hama-kyote-zenki" onchange="calculate()" class="w-4 h-4 rounded text-teal-600">
+                </div>
+                <p class="text-[11px] text-teal-700 font-medium mt-1">一般選抜Ⅰ期と同時期併願で0円！</p>
+              </label>
+
+              <label class="checkbox-card border border-slate-200 rounded-lg p-3 cursor-pointer text-teal-700 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">共テ利用【後期】</span>
+                  <input type="checkbox" id="hama-kyote-koki" onchange="calculate()" class="w-4 h-4 rounded text-teal-600">
+                </div>
+                <p class="text-[11px] text-teal-700 font-medium mt-1">一般選抜Ⅱ期・Ⅲ期と併願で0円！</p>
+              </label>
+            </div>
+          </div>
+
+          <!-- 一般選抜 I期・II期・III期 -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 border-b pb-1.5 flex items-center justify-between">
+              <span>② 一般選抜（Ⅰ期・Ⅱ期・Ⅲ期）</span>
+              <span class="text-xs font-normal text-slate-500">初回 30,000円 ／ 2回目以降 15,000円</span>
+            </h3>
+
+            <!-- I期 -->
+            <div class="p-3 rounded-lg border border-slate-200 bg-white space-y-2">
+              <div class="text-xs font-bold text-teal-800">一般選抜 Ⅰ期（1/23・24・25）※複数日受験で各科目高得点採用</div>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="checkbox-card border border-slate-200 rounded p-2 text-center cursor-pointer text-teal-700">
+                  <input type="checkbox" id="hama-ippan-1-1" onchange="calculate()" class="w-4 h-4 rounded text-teal-600 mb-1">
+                  <span class="block text-xs font-bold text-slate-800">第1回 (1/23)</span>
+                </label>
+                <label class="checkbox-card border border-slate-200 rounded p-2 text-center cursor-pointer text-teal-700">
+                  <input type="checkbox" id="hama-ippan-1-2" onchange="calculate()" class="w-4 h-4 rounded text-teal-600 mb-1">
+                  <span class="block text-xs font-bold text-slate-800">第2回 (1/24)</span>
+                </label>
+                <label class="checkbox-card border border-slate-200 rounded p-2 text-center cursor-pointer text-teal-700">
+                  <input type="checkbox" id="hama-ippan-1-3" onchange="calculate()" class="w-4 h-4 rounded text-teal-600 mb-1">
+                  <span class="block text-xs font-bold text-slate-800">第3回 (1/25)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- II期 & III期 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-lg border border-slate-200 bg-white space-y-2">
+                <div class="text-xs font-bold text-teal-800">一般選抜 Ⅱ期（2/14・15）</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="checkbox-card border border-slate-200 rounded p-2 text-center cursor-pointer text-teal-700">
+                    <input type="checkbox" id="hama-ippan-2-1" onchange="calculate()" class="w-4 h-4 rounded text-teal-600 mb-1">
+                    <span class="block text-xs font-bold text-slate-800">第1回 (2/14)</span>
+                  </label>
+                  <label class="checkbox-card border border-slate-200 rounded p-2 text-center cursor-pointer text-teal-700">
+                    <input type="checkbox" id="hama-ippan-2-2" onchange="calculate()" class="w-4 h-4 rounded text-teal-600 mb-1">
+                    <span class="block text-xs font-bold text-slate-800">第2回 (2/15)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-lg border border-slate-200 bg-white space-y-2">
+                <div class="text-xs font-bold text-teal-800">一般選抜 Ⅲ期（3/7・8）</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="checkbox-card border border-slate-200 rounded p-2 text-center cursor-pointer text-teal-700">
+                    <input type="checkbox" id="hama-ippan-3-1" onchange="calculate()" class="w-4 h-4 rounded text-teal-600 mb-1">
+                    <span class="block text-xs font-bold text-slate-800">第1回 (3/7)</span>
+                  </label>
+                  <label class="checkbox-card border border-slate-200 rounded p-2 text-center cursor-pointer text-teal-700">
+                    <input type="checkbox" id="hama-ippan-3-2" onchange="calculate()" class="w-4 h-4 rounded text-teal-600 mb-1">
+                    <span class="block text-xs font-bold text-slate-800">第2回 (3/8)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 特待生チャレンジ選抜 -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 border-b pb-1.5 flex items-center justify-between">
+              <span>③ 特待生チャレンジ選抜（前期・中期・後期）</span>
+              <span class="text-xs font-normal text-slate-500">初回 30,000円 ／ 2回目以降 15,000円</span>
+            </h3>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="checkbox-card border border-slate-200 rounded-lg p-2.5 text-center cursor-pointer text-teal-700">
+                <input type="checkbox" id="hama-tokutai-1" onchange="calculate()" class="w-4 h-4 rounded text-teal-600 mb-1">
+                <span class="block text-xs font-bold text-slate-800">前期 (11/29)</span>
+              </label>
+              <label class="checkbox-card border border-slate-200 rounded-lg p-2.5 text-center cursor-pointer text-teal-700">
+                <input type="checkbox" id="hama-tokutai-2" onchange="calculate()" class="w-4 h-4 rounded text-teal-600 mb-1">
+                <span class="block text-xs font-bold text-slate-800">中期 (12/23)</span>
+              </label>
+              <label class="checkbox-card border border-slate-200 rounded-lg p-2.5 text-center cursor-pointer text-teal-700">
+                <input type="checkbox" id="hama-tokutai-3" onchange="calculate()" class="w-4 h-4 rounded text-teal-600 mb-1">
+                <span class="block text-xs font-bold text-slate-800">後期 (2/27)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 共通テスト本試験（任意加算） -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-sm font-bold text-slate-800">大学入学共通テスト（本試験）の検定料を含める</span>
+          <p class="text-xs text-slate-500">大学入試センターへ直接支払う検定料（3教科以上 18,000円 / 2教科以下 12,000円）</p>
+        </div>
+        <select id="kyote-center-fee" onchange="calculate()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-slate-50 text-slate-800">
+          <option value="0">含めない（0円）</option>
+          <option value="18000" selected>3教科以上受験（18,000円）</option>
+          <option value="18800">3教科以上＋成績通知（18,800円）</option>
+          <option value="12000">2教科以下受験（12,000円）</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Right Column: Real-time Breakdown & Summary -->
+    <div class="lg:col-span-5">
+      <div class="bg-white rounded-xl shadow-md border border-slate-200 p-5 sticky top-20 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+            計算結果・割引内訳
+          </h2>
+          <span id="discount-badge" class="hidden bg-rose-100 text-rose-700 text-xs font-extrabold px-2.5 py-1 rounded-full">
+            割引適用中！
+          </span>
+        </div>
+
+        <!-- Total Amount Box -->
+        <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-xl p-4 shadow-inner">
+          <div class="flex justify-between items-baseline">
+            <span class="text-xs text-slate-300 font-medium">お支払い総額（手数料込）</span>
+            <span id="total-savings-text" class="text-xs font-bold text-amber-300"></span>
+          </div>
+          <div class="mt-1 flex items-baseline justify-end gap-1">
+            <span id="grand-total" class="text-3xl sm:text-4xl font-black tracking-tight">18,000</span>
+            <span class="text-sm font-bold text-slate-300">円</span>
+          </div>
+          <div class="mt-2 pt-2 border-t border-slate-700/80 flex justify-between text-xs text-slate-300">
+            <span>検定料小計: <strong id="subtotal-exam" class="text-white">0円</strong></span>
+            <span>システム手数料・共テ: <strong id="subtotal-fees" class="text-white">18,000円</strong></span>
+          </div>
+        </div>
+
+        <!-- Detailed Breakdown List -->
+        <div id="breakdown-container" class="space-y-3 max-h-[45vh] overflow-y-auto pr-1 text-xs">
+          <!-- Dynamic Content -->
+        </div>
+
+        <!-- Copy Button -->
+        <div class="pt-2 border-t border-slate-100">
+          <button onclick="copySummary()" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg shadow transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+            試算結果をクリップボードにコピー
+          </button>
+          <p id="copy-toast" class="text-center text-emerald-600 font-bold text-xs mt-1.5 opacity-0 transition-opacity">コピーしました！メモ帳やLINEに貼り付けられます</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Mobile Sticky Footer -->
+  <div class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-900 text-white px-4 py-3 shadow-2xl border-t border-slate-700 z-40 flex items-center justify-between">
+    <div>
+      <span class="text-[11px] text-slate-300 block">合計金額（手数料・共テ込）</span>
+      <span id="mobile-savings" class="text-[11px] text-amber-300 font-bold"></span>
+    </div>
+    <div class="text-right">
+      <span id="mobile-total" class="text-2xl font-black">18,000</span>
+      <span class="text-xs font-bold">円</span>
+    </div>
+  </div>
+
+  <script>
+    // State for counters
+    const state = {
+      'ku-feb4': 0,
+      'ku-kyote-zenki': 0,
+      'ku-kyote-koki': 0
+    };
+
+    function switchTab(univ) {
+      ['ku', 'toyaku', 'hamayaku'].forEach(u => {
+        const panel = document.getElementById(`panel-${u}`);
+        const tab = document.getElementById(`tab-${u}`);
+        if (u === univ) {
+          panel.classList.remove('hidden');
+          tab.className = `py-3.5 px-2 transition tab-active-${u}`;
+        } else {
+          panel.classList.add('hidden');
+          tab.className = 'py-3.5 px-2 transition text-slate-600 hover:bg-slate-50';
+        }
+      });
+    }
+
+    function adjustCounter(id, delta) {
+      state[id] = Math.max(0, Math.min(15, state[id] + delta));
+      document.getElementById(`${id}-count`).textContent = state[id];
+      calculate();
+    }
+
+    function toggleToyakuDept() {
+      const dept = document.querySelector('input[name="toyaku-dept"]:checked').value;
+      const bLabel = document.getElementById('toyaku-b-label');
+      const bSeimeiExtra = document.getElementById('toyaku-b-seimei-extra');
+      const cWrapper = document.getElementById('toyaku-c-wrapper');
+      const cCheckbox = document.getElementById('toyaku-c');
+
+      if (dept === 'yakugaku') {
+        bLabel.textContent = 'B方式（1/30 薬学部個別試験）';
+        bSeimeiExtra.classList.add('hidden');
+        cWrapper.classList.add('opacity-50');
+        cCheckbox.checked = false;
+        cCheckbox.disabled = true;
+      } else {
+        bLabel.textContent = 'B方式（2/2 生命科学部個別・3学科併願可）';
+        bSeimeiExtra.classList.remove('hidden');
+        cWrapper.classList.remove('opacity-50');
+        cCheckbox.disabled = false;
+      }
+      calculate();
+    }
+
+    function resetAll() {
+      state['ku-feb4'] = 0;
+      state['ku-kyote-zenki'] = 0;
+      state['ku-kyote-koki'] = 0;
+      ['ku-feb4', 'ku-kyote-zenki', 'ku-kyote-koki'].forEach(id => {
+        document.getElementById(`${id}-count`).textContent = '0';
+      });
+
+      document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+      document.getElementById('toyaku-b-count').value = '1';
+      document.getElementById('toyaku-t-count').value = '1';
+      document.querySelector('input[name="ku-batch"][value="single"]').checked = true;
+      calculate();
+    }
+
+    function formatYen(num) {
+      return num.toLocaleString('ja-JP') + '円';
+    }
+
+    function calculate() {
+      let totalExamFee = 0;
+      let totalServiceFee = 0;
+      let totalRegularFee = 0;
+      let breakdownHTML = '';
+
+      // ==========================================
+      // 1. 神奈川大学 計算ロジック (要項 P.5準拠)
+      // ==========================================
+      const kuFeb4 = state['ku-feb4'];
+      const kuFeb6 = document.getElementById('ku-feb6').checked ? 1 : 0;
+      const kuFeb7 = document.getElementById('ku-feb7').checked ? 1 : 0;
+      const kuFeb8 = document.getElementById('ku-feb8').checked ? 1 : 0;
+      const kuKyoteZ = state['ku-kyote-zenki'];
+      const kuKyoteK = state['ku-kyote-koki'];
+      const kuKouki = document.getElementById('ku-kouki').checked ? 1 : 0;
+      const kuKyuhi = document.getElementById('ku-kyuhi').checked ? 1 : 0;
+      const kuBatchMode = document.querySelector('input[name="ku-batch"]:checked').value;
+
+      const kuCount = kuFeb4 + kuFeb6 + kuFeb7 + kuFeb8 + kuKyoteZ + kuKyoteK + kuKouki + kuKyuhi;
+      let kuExam = 0;
+      let kuRegular = 0;
+      let kuService = 0;
+      let kuLines = [];
+
+      if (kuCount > 0) {
+        // 前期一般入試(2/4, 6, 7, 8)の複数日程・同一日程併用ロジック
+        // 1出願目(最古日程の1学科目)=35,000円。
+        // 2/4の2出願目=0円、2/4の3出願目以降=20,000円。
+        // 2/6, 2/7, 2/8は、すでに前期一般の出願が1件でもあれば20,000円、なければ35,000円。
+        let zenkiIppanTotal = 0;
+        let zenkiIppanReg = 0;
+        let hasFirstZenkiIppan = false;
+
+        if (kuFeb4 > 0) {
+          zenkiIppanReg += kuFeb4 * 35000;
+          if (kuFeb4 === 1) {
+            zenkiIppanTotal += 35000;
+            kuLines.push(`2/4 全学統一型 (1学科): 35,000円`);
+          } else {
+            const feeFeb4 = 35000 + 0 + (kuFeb4 - 2) * 20000;
+            zenkiIppanTotal += feeFeb4;
+            kuLines.push(`2/4 全学統一型 (${kuFeb4}学科・2併願目無料): ${formatYen(feeFeb4)} <span class="text-rose-600 font-bold">(通常${formatYen(kuFeb4*35000)})</span>`);
+          }
+          hasFirstZenkiIppan = true;
+        }
+
+        const otherDays = [
+          { name: '2/6 3科目型', active: kuFeb6 },
+          { name: '2/7 3科目/得意科目型', active: kuFeb7 },
+          { name: '2/8 3科目型', active: kuFeb8 }
+        ];
+
+        otherDays.forEach(day => {
+          if (day.active) {
+            zenkiIppanReg += 35000;
+            if (!hasFirstZenkiIppan) {
+              zenkiIppanTotal += 35000;
+              hasFirstZenkiIppan = true;
+              kuLines.push(`${day.name}: 35,000円`);
+            } else {
+              zenkiIppanTotal += 20000;
+              kuLines.push(`${day.name} (複数日程割): 20,000円 <span class="text-rose-600 font-bold">(-15,000円)</span>`);
+            }
+          }
+        });
+
+        kuExam += zenkiIppanTotal;
+        kuRegular += zenkiIppanReg;
+
+        // 共テ利用(前期): 1件目15,000円, 2件目0円, 3件目以降+10,000円
+        if (kuKyoteZ > 0) {
+          const reg = kuKyoteZ * 15000;
+          const fee = kuKyoteZ === 1 ? 15000 : 15000 + 0 + (kuKyoteZ - 2) * 10000;
+          kuExam += fee;
+          kuRegular += reg;
+          if (kuKyoteZ === 1) {
+            kuLines.push(`共テ利用 前期 (1出願): 15,000円`);
+          } else {
+            kuLines.push(`共テ利用 前期 (${kuKyoteZ}出願・2併願目無料): ${formatYen(fee)} <span class="text-rose-600 font-bold">(通常${formatYen(reg)})</span>`);
+          }
+        }
+
+        // 共テ利用(後期): 前期とは別制度なので単願15,000円, 2件目0円, 3件目以降+10,000円
+        if (kuKyoteK > 0) {
+          const reg = kuKyoteK * 15000;
+          const fee = kuKyoteK === 1 ? 15000 : 15000 + 0 + (kuKyoteK - 2) * 10000;
+          kuExam += fee;
+          kuRegular += reg;
+          if (kuKyoteK === 1) {
+            kuLines.push(`共テ利用 後期 (1出願): 15,000円`);
+          } else {
+            kuLines.push(`共テ利用 後期 (${kuKyoteK}出願・2併願目無料): ${formatYen(fee)} <span class="text-rose-600 font-bold">(通常${formatYen(reg)})</span>`);
+          }
+        }
+
+        if (kuKouki) {
+          kuExam += 35000;
+          kuRegular += 35000;
+          kuLines.push(`一般入試 後期 (3/4): 35,000円`);
+        }
+
+        if (kuKyuhi) {
+          kuExam += 35000;
+          kuRegular += 35000;
+          kuLines.push(`給費生試験 (12/20): 35,000円`);
+        }
+
+        // サービス利用料 1,100円/回
+        const hasZenkiGroup = (kuFeb4 + kuFeb6 + kuFeb7 + kuFeb8 + kuKyoteZ) > 0;
+        const hasKoukiGroup = (kuKyoteK + kuKouki) > 0;
+        let batchCount = 1;
+        if (kuBatchMode === 'separate' && hasZenkiGroup && hasKoukiGroup) {
+          batchCount = 2;
+        }
+        kuService = batchCount * 1100;
+        kuLines.push(`サービス利用料 (${batchCount}回登録 × 1,100円): ${formatYen(kuService)}`);
+
+        breakdownHTML += `
+          <div class="border border-sky-200 bg-sky-50/50 rounded-lg p-3 space-y-1.5">
+            <div class="flex justify-between font-bold text-sky-900 border-b border-sky-200 pb-1">
+              <span>神奈川大学（${kuCount}出願）</span>
+              <span>${formatYen(kuExam + kuService)}</span>
+            </div>
+            <ul class="space-y-1 text-slate-700">${kuLines.map(l => `<li>・${l}</li>`).join('')}</ul>
+          </div>
+        `;
+      }
+
+      document.getElementById('badge-ku').textContent = `${kuCount}出願 / ${formatYen(kuExam + kuService)}`;
+      totalExamFee += kuExam;
+      totalServiceFee += kuService;
+      totalRegularFee += kuRegular;
+
+
+      // ==========================================
+      // 2. 東京薬科大学 計算ロジック (要項 P.41, 59-60準拠)
+      // ==========================================
+      const toDept = document.querySelector('input[name="toyaku-dept"]:checked').value;
+      const toA1 = document.getElementById('toyaku-a1').checked;
+      const toB = document.getElementById('toyaku-b').checked;
+      const toBCount = toDept === 'seimei' ? parseInt(document.getElementById('toyaku-b-count').value) : 1;
+      const toT = document.getElementById('toyaku-t').checked;
+      const toTCount = parseInt(document.getElementById('toyaku-t-count').value);
+      const toA2 = document.getElementById('toyaku-a2').checked;
+      const toC = (toDept === 'seimei') && document.getElementById('toyaku-c').checked;
+
+      let toExam = 0;
+      let toRegular = 0;
+      let toService = 0;
+      let toCount = 0;
+      let toLines = [];
+
+      // 前期グループ (A1, B, T)
+      const hasZenkiTo = toA1 || toB || toT;
+      if (hasZenkiTo) {
+        let zFee = 0;
+        let zReg = 0;
+        const extraB = toB ? (toBCount - 1) * 10000 : 0;
+        const extraT = toT ? (toTCount - 1) * 10000 : 0;
+
+        if (toA1) { zReg += 15000; toCount += 1; }
+        if (toB) { zReg += 35000 + extraB; toCount += toBCount; }
+        if (toT) { zReg += 35000 + extraT; toCount += toTCount; }
+
+        if (toA1 && toB && toT) {
+          zFee = 52000 + extraB + extraT;
+          toLines.push(`AⅠ期＋B＋T 3方式同時出願セット: ${formatYen(zFee)} <span class="text-rose-600 font-bold">(通常${formatYen(zReg)} → 33,000円引)</span>`);
+        } else if (toA1 && toB && !toT) {
+          zFee = 42000 + extraB;
+          toLines.push(`AⅠ期＋B方式 同時出願セット: ${formatYen(zFee)} <span class="text-rose-600 font-bold">(通常${formatYen(zReg)} → 8,000円引)</span>`);
+        } else if (toA1 && !toB && toT) {
+          zFee = 42000 + extraT;
+          toLines.push(`AⅠ期＋T方式 同時出願セット: ${formatYen(zFee)} <span class="text-rose-600 font-bold">(通常${formatYen(zReg)} → 8,000円引)</span>`);
+        } else if (!toA1 && toB && toT) {
+          zFee = 45000 + extraB + extraT;
+          toLines.push(`B方式＋T方式 同時出願セット: ${formatYen(zFee)} <span class="text-rose-600 font-bold">(通常${formatYen(zReg)} → 25,000円引)</span>`);
+        } else {
+          // 単独方式
+          zFee = zReg;
+          if (toA1) toLines.push(`A方式Ⅰ期 (共テ利用): 15,000円`);
+          if (toB) toLines.push(`B方式 (${toBCount}学科): ${formatYen(zFee)}`);
+          if (toT) toLines.push(`T方式 (${toTCount}学科): ${formatYen(zFee)}`);
+        }
+
+        toExam += zFee;
+        toRegular += zReg;
+        toService += 1200;
+      }
+
+      // 後期グループ (A2, C)
+      const hasKoukiTo = toA2 || toC;
+      if (hasKoukiTo) {
+        let kFee = 0;
+        let kReg = 0;
+        if (toA2) { kReg += 15000; toCount += 1; }
+        if (toC) { kReg += 35000; toCount += 1; }
+
+        if (toA2 && toC) {
+          kFee = 42000;
+          toLines.push(`A方式Ⅱ期＋C方式 同時出願セット: 42,000円 <span class="text-rose-600 font-bold">(通常50,000円 → 8,000円引)</span>`);
+        } else if (toA2) {
+          kFee = 15000;
+          toLines.push(`A方式Ⅱ期 (共テ利用): 15,000円`);
+        } else if (toC) {
+          kFee = 35000;
+          toLines.push(`C方式 (生命科学部): 35,000円`);
+        }
+
+        toExam += kFee;
+        toRegular += kReg;
+        toService += 1200;
+      }
+
+      if (toCount > 0) {
+        const regTimes = (hasZenkiTo ? 1 : 0) + (hasKoukiTo ? 1 : 0);
+        toLines.push(`出願手数料 (${regTimes}回登録 × 1,200円): ${formatYen(toService)}`);
+
+        breakdownHTML += `
+          <div class="border border-purple-200 bg-purple-50/50 rounded-lg p-3 space-y-1.5">
+            <div class="flex justify-between font-bold text-purple-900 border-b border-purple-200 pb-1">
+              <span>東京薬科大学（計${toCount}件）</span>
+              <span>${formatYen(toExam + toService)}</span>
+            </div>
+            <ul class="space-y-1 text-slate-700">${toLines.map(l => `<li>・${l}</li>`).join('')}</ul>
+          </div>
+        `;
+      }
+
+      document.getElementById('badge-toyaku').textContent = `${toCount}件 / ${formatYen(toExam + toService)}`;
+      totalExamFee += toExam;
+      totalServiceFee += toService;
+      totalRegularFee += toRegular;
+
+
+      // ==========================================
+      // 3. 横浜薬科大学 計算ロジック (要項 P.19, 22, 25準拠)
+      // ==========================================
+      const hamaKyoteZ = document.getElementById('hama-kyote-zenki').checked;
+      const hamaKyoteK = document.getElementById('hama-kyote-koki').checked;
+      
+      const hamaIppan1 = [
+        document.getElementById('hama-ippan-1-1').checked,
+        document.getElementById('hama-ippan-1-2').checked,
+        document.getElementById('hama-ippan-1-3').checked
+      ].filter(Boolean).length;
+
+      const hamaIppan2 = [
+        document.getElementById('hama-ippan-2-1').checked,
+        document.getElementById('hama-ippan-2-2').checked
+      ].filter(Boolean).length;
+
+      const hamaIppan3 = [
+        document.getElementById('hama-ippan-3-1').checked,
+        document.getElementById('hama-ippan-3-2').checked
+      ].filter(Boolean).length;
+
+      const hamaTokutai = [
+        document.getElementById('hama-tokutai-1').checked,
+        document.getElementById('hama-tokutai-2').checked,
+        document.getElementById('hama-tokutai-3').checked
+      ].filter(Boolean).length;
+
+      const paidGeneralExams = hamaIppan1 + hamaIppan2 + hamaIppan3 + hamaTokutai;
+      let hamaExam = 0;
+      let hamaRegular = 0;
+      let hamaCount = paidGeneralExams + (hamaKyoteZ ? 1 : 0) + (hamaKyoteK ? 1 : 0);
+      let hamaLines = [];
+
+      if (hamaCount > 0) {
+        // 一般・特待生チャレンジの計算 (初回30,000円、2回目以降15,000円)
+        if (paidGeneralExams > 0) {
+          const genReg = paidGeneralExams * 30000;
+          const genFee = 30000 + (paidGeneralExams - 1) * 15000;
+          hamaExam += genFee;
+          hamaRegular += genReg;
+          if (paidGeneralExams === 1) {
+            hamaLines.push(`一般・特待生選抜 (1回受験): 30,000円`);
+          } else {
+            hamaLines.push(`一般・特待生選抜 (${paidGeneralExams}回受験・複数回割引): ${formatYen(genFee)} <span class="text-rose-600 font-bold">(通常${formatYen(genReg)})</span>`);
+          }
+        }
+
+        // 共テ利用 前期: 一般選抜I期と併願で無料(0円)
+        if (hamaKyoteZ) {
+          hamaRegular += 15000;
+          if (hamaIppan1 > 0) {
+            hamaLines.push(`共テ利用 前期 (一般Ⅰ期併願特典): <strong class="text-rose-600">0円（無料免除！）</strong>`);
+          } else if (paidGeneralExams > 0) {
+            hamaExam += 15000;
+            hamaLines.push(`共テ利用 前期 (2回目以降料金): 15,000円`);
+          } else {
+            hamaExam += 15000;
+            hamaLines.push(`共テ利用 前期 (単独出願): 15,000円`);
+          }
+        }
+
+        // 共テ利用 後期: 一般選抜II期またはIII期と併願で無料(0円)
+        if (hamaKyoteK) {
+          hamaRegular += 15000;
+          if (hamaIppan2 > 0 || hamaIppan3 > 0) {
+            hamaLines.push(`共テ利用 後期 (一般Ⅱ・Ⅲ期併願特典): <strong class="text-rose-600">0円（無料免除！）</strong>`);
+          } else if (paidGeneralExams > 0 || hamaKyoteZ) {
+            hamaExam += 15000;
+            hamaLines.push(`共テ利用 後期 (2回目以降料金): 15,000円`);
+          } else {
+            hamaExam += 15000;
+            hamaLines.push(`共テ利用 後期 (単独出願): 15,000円`);
+          }
+        }
+
+        hamaLines.push(`<span class="text-[11px] text-slate-500">※決済方法に応じた支払手数料が別途かかる場合があります</span>`);
+
+        breakdownHTML += `
+          <div class="border border-teal-200 bg-teal-50/50 rounded-lg p-3 space-y-1.5">
+            <div class="flex justify-between font-bold text-teal-900 border-b border-teal-200 pb-1">
+              <span>横浜薬科大学（計${hamaCount}件）</span>
+              <span>${formatYen(hamaExam)}</span>
+            </div>
+            <ul class="space-y-1 text-slate-700">${hamaLines.map(l => `<li>・${l}</li>`).join('')}</ul>
+          </div>
+        `;
+      }
+
+      document.getElementById('badge-hamayaku').textContent = `${hamaCount}件 / ${formatYen(hamaExam)}`;
+      totalExamFee += hamaExam;
+      totalRegularFee += hamaRegular;
+
+      // ==========================================
+      // 4. 大学入学共通テスト本試験（センター支払分）
+      // ==========================================
+      const centerFee = parseInt(document.getElementById('kyote-center-fee').value);
+      if (centerFee > 0) {
+        breakdownHTML += `
+          <div class="border border-slate-200 bg-slate-50 rounded-lg p-3 flex justify-between font-bold text-slate-700">
+            <span>大学入学共通テスト（本試験検定料）</span>
+            <span>${formatYen(centerFee)}</span>
+          </div>
+        `;
+      }
+
+      if (breakdownHTML === '') {
+        breakdownHTML = `<p class="text-center text-slate-400 py-8">左側のタブから受験予定の入試方式を選択してください。</p>`;
+      }
+
+      // Summary Updates
+      const grandTotal = totalExamFee + totalServiceFee + centerFee;
+      const savings = totalRegularFee - totalExamFee;
+
+      document.getElementById('grand-total').textContent = grandTotal.toLocaleString('ja-JP');
+      document.getElementById('mobile-total').textContent = grandTotal.toLocaleString('ja-JP');
+      document.getElementById('subtotal-exam').textContent = formatYen(totalExamFee);
+      document.getElementById('subtotal-fees').textContent = formatYen(totalServiceFee + centerFee);
+      document.getElementById('breakdown-container').innerHTML = breakdownHTML;
+
+      const discountBadge = document.getElementById('discount-badge');
+      const savingsText = document.getElementById('total-savings-text');
+      const mobileSavings = document.getElementById('mobile-savings');
+
+      if (savings > 0) {
+        discountBadge.classList.remove('hidden');
+        discountBadge.textContent = `${formatYen(savings)} お得！`;
+        savingsText.textContent = `併願割引で ${formatYen(savings)} 節約中`;
+        mobileSavings.textContent = `割引適用: -${formatYen(savings)}`;
+      } else {
+        discountBadge.classList.add('hidden');
+        savingsText.textContent = '';
+        mobileSavings.textContent = '';
+      }
+    }
+
+    function copySummary() {
+      const grandTotal = document.getElementById('grand-total').textContent;
+      const savings = document.getElementById('total-savings-text').textContent;
+      const container = document.getElementById('breakdown-container');
+      const textLines = Array.from(container.querySelectorAll('div.border')).map(box => {
+        return box.innerText.replace(/\n+/g, '\n');
+      }).join('\n------------------\n');
+
+      const output = `【2027年度 受験料シミュレーション結果】\nお支払い総額: ${grandTotal}円 ${savings ? '(' + savings + ')' : ''}\n------------------\n${textLines}`;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = output;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      const toast = document.getElementById('copy-toast');
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2500);
+    }
+
+    // Initialize
+    calculate();
+  </script>
+</body>
+</html>
